@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchPokemonDetail, fetchSpeciesCatalog, fetchTypeMemberIds } from './api/pokeapi'
+import { findCatalogMatch } from './utils/search'
 import SearchBar from './components/SearchBar'
 import FilterBar from './components/FilterBar'
 import PokemonCard from './components/PokemonCard'
@@ -206,9 +207,7 @@ function App() {
 
     const timeoutId = setTimeout(async () => {
       try {
-        const catalogMatch =
-          catalog.find((entry) => entry.name === term) ||
-          (/^\d+$/.test(term) ? catalog.find((entry) => entry.id === Number(term)) : undefined)
+        const catalogMatch = findCatalogMatch(catalog, term)
         const query = catalogMatch ? catalogMatch.id : term
         const pokemon = await fetchPokemonDetail(query, { signal: controller.signal })
         setSearchResult(pokemon)
