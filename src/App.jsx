@@ -272,9 +272,7 @@ function App() {
                 <PokemonCard
                   pokemon={searchResult}
                   displayName={getDisplayName(searchResult.id)}
-                  isFavorite={favorites.has(searchResult.id)}
                   onSelect={() => setSelectedId(searchResult.id)}
-                  onToggleFavorite={toggleFavorite}
                 />
               </div>
             )}
@@ -339,9 +337,7 @@ function App() {
                             key={entry.id}
                             pokemon={detailsById[entry.id]}
                             displayName={entry.name}
-                            isFavorite={favorites.has(entry.id)}
                             onSelect={() => setSelectedId(entry.id)}
-                            onToggleFavorite={toggleFavorite}
                           />
                         ))}
                       </div>

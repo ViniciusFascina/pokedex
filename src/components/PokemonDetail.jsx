@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatPokemonId, capitalize, formatLabel, formatHeight, formatWeight } from '../utils/format'
+import { formatPokemonId, formatLabel, formatHeight, formatWeight } from '../utils/format'
 import { TYPE_COLORS, TYPE_LABELS_PT, STAT_LABELS_PT } from '../utils/pokemonTypes'
 import { extractDominantColors } from '../utils/colorPalette'
 
@@ -46,10 +46,15 @@ function PokemonDetail({ pokemon, displayName, isFavorite, onClose, onToggleFavo
     return () => controller.abort()
   }, [sprite])
 
-  function handleCopyColor(hex) {
-    navigator.clipboard?.writeText(hex)
-    setCopiedHex(hex)
-    setTimeout(() => setCopiedHex((current) => (current === hex ? null : current)), 1200)
+  async function handleCopyColor(hex) {
+    if (!navigator.clipboard) return
+    try {
+      await navigator.clipboard.writeText(hex)
+      setCopiedHex(hex)
+      setTimeout(() => setCopiedHex((current) => (current === hex ? null : current)), 1200)
+    } catch {
+      // clipboard write denied or unavailable; leave UI unchanged
+    }
   }
 
   return (
@@ -105,7 +110,7 @@ function PokemonDetail({ pokemon, displayName, isFavorite, onClose, onToggleFavo
         <div className="pokedex-device__panel pokedex-device__panel--right">
           <div className="pokedex-device__id-screen">
             <span className="pokedex-device__id-tag">{formatPokemonId(pokemon.id)}</span>
-            <h2 className="pokedex-device__name">{capitalize(displayName)}</h2>
+            <h2 className="pokedex-device__name">{formatLabel(displayName)}</h2>
             <div className="pokemon-card__types">
               {pokemon.types.map(({ type }) => (
                 <span

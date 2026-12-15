@@ -1,15 +1,8 @@
-import { formatPokemonId, capitalize } from '../utils/format'
+import { formatPokemonId, formatLabel } from '../utils/format'
 import { TYPE_COLORS, TYPE_LABELS_PT } from '../utils/pokemonTypes'
 
-function PokemonCard({ pokemon, displayName, onSelect, onToggleFavorite }) {
+function PokemonCard({ pokemon, displayName, onSelect }) {
   const sprite = pokemon.sprites?.other?.['official-artwork']?.front_default ?? pokemon.sprites?.front_default
-
-  // Mantido para uma futura reativação do botão de favoritar no card.
-  // eslint-disable-next-line no-unused-vars
-  function handleToggleFavorite(event) {
-    event.stopPropagation()
-    onToggleFavorite(pokemon.id)
-  }
 
   return (
     <div className="pokemon-card">
@@ -20,7 +13,7 @@ function PokemonCard({ pokemon, displayName, onSelect, onToggleFavorite }) {
         ) : (
           <div className="pokemon-card__no-sprite">Sem imagem</div>
         )}
-        <strong className="pokemon-card__name">{capitalize(displayName)}</strong>
+        <strong className="pokemon-card__name">{formatLabel(displayName)}</strong>
         <div className="pokemon-card__types">
           {pokemon.types.map(({ type }) => (
             <span
