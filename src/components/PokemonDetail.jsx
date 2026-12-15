@@ -1,10 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { formatPokemonId, capitalize, formatLabel, formatHeight, formatWeight } from '../utils/format'
 import { TYPE_COLORS, TYPE_LABELS_PT, STAT_LABELS_PT } from '../utils/pokemonTypes'
+import { extractDominantColors } from '../utils/colorPalette'
 
 const MAX_STAT = 180
 
 function PokemonDetail({ pokemon, displayName, isFavorite, onClose, onToggleFavorite }) {
+  const [palette, setPalette] = useState(null)
+  const [copiedHex, setCopiedHex] = useState(null)
+
   useEffect(() => {
     document.body.classList.add('no-scroll')
     const handleKeyDown = (event) => {
@@ -18,6 +22,26 @@ function PokemonDetail({ pokemon, displayName, isFavorite, onClose, onToggleFavo
   }, [onClose])
 
   const sprite = pokemon.sprites?.other?.['official-artwork']?.front_default ?? pokemon.sprites?.front_default
+
+  useEffect(() => {
+    setPalette(null)
+    if (!sprite) return
+
+    const controller = new AbortController()
+    extractDominantColors(sprite, { signal: controller.signal })
+      .then((colors) => setPalette(colors))
+      .catch((error) => {
+        if (error.name !== 'AbortError') setPalette([])
+      })
+
+    return () => controller.abort()
+  }, [sprite])
+
+  function handleCopyColor(hex) {
+    navigator.clipboard?.writeText(hex)
+    setCopiedHex(hex)
+    setTimeout(() => setCopiedHex((current) => (current === hex ? null : current)), 1200)
+  }
 
   return (
     <div className="detail-overlay" onClick={onClose}>
@@ -92,6 +116,31 @@ function PokemonDetail({ pokemon, displayName, isFavorite, onClose, onToggleFavo
               </li>
             ))}
           </ul>
+
+          <h3>Paleta de cores</h3>
+          {palette === null && <p className="detail-screen__palette-status">Extraindo cores da arte...</p>}
+          {palette?.length === 0 && (
+            <p className="detail-screen__palette-status">Não foi possível extrair as cores desta arte.</p>
+          )}
+          {palette && palette.length > 0 && (
+            <ul className="detail-screen__palette">
+              {palette.map(({ hex, percentage }) => (
+                <li key={hex}>
+                  <button
+                    type="button"
+                    className="detail-screen__swatch"
+                    style={{ backgroundColor: hex }}
+                    onClick={() => handleCopyColor(hex)}
+                    aria-label={`Copiar cor ${hex}`}
+                  >
+                    {copiedHex === hex && <span className="detail-screen__swatch-copied">Copiado!</span>}
+                  </button>
+                  <span className="detail-screen__swatch-hex">{hex}</span>
+                  <span className="detail-screen__swatch-share">{percentage}%</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </div>
