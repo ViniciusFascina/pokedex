@@ -255,25 +255,11 @@
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
-.app__load-more {
-  align-self: center;
-  background-color: var(--pokedex-red);
-  color: #fdf5f5;
-  border: none;
-  border-radius: 8px;
-  padding: 0.75rem 1.75rem;
-  font-weight: 700;
-  font-size: 1rem;
-  box-shadow: var(--shadow-sm);
-}
-
-.app__load-more:hover:not(:disabled) {
-  background-color: var(--pokedex-red-dark);
-}
-
-.app__load-more:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.app__load-more-sentinel {
+  display: flex;
+  justify-content: center;
+  min-height: 1px;
+  padding: 0.5rem 0;
 }
 
 .detail-overlay {

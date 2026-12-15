@@ -70,6 +70,8 @@ function App() {
 
   const [selectedId, setSelectedId] = useState(null)
 
+  const loadMoreSentinelRef = useRef(null)
+
   useEffect(() => {
     localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(favorites)))
   }, [favorites])
@@ -243,10 +245,25 @@ function App() {
     })
   }, [])
 
-  const handleLoadMore = () => {
-    if (isLoadingDetails || !hasMore) return
+  const handleLoadMore = useCallback(() => {
     setVisibleCount((prev) => prev + PAGE_SIZE)
-  }
+  }, [])
+
+  useEffect(() => {
+    const sentinel = loadMoreSentinelRef.current
+    if (!sentinel || !hasMore) return undefined
+
+    const observer = new IntersectionObserver(
+      ([sentinelEntry]) => {
+        if (sentinelEntry.isIntersecting && !isLoadingDetails) {
+          handleLoadMore()
+        }
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasMore, isLoadingDetails, handleLoadMore])
 
   const isSearchActive = searchTerm.trim().length > 0
   const renderableEntries = visibleEntries.filter((entry) => detailsById[entry.id])
@@ -343,14 +360,9 @@ function App() {
                     )}
 
                     {!detailsError && hasMore && renderableEntries.length > 0 && (
-                      <button
-                        type="button"
-                        className="app__load-more"
-                        onClick={handleLoadMore}
-                        disabled={isLoadingDetails}
-                      >
-                        {isLoadingDetails ? 'Carregando...' : 'Carregar mais'}
-                      </button>
+                      <div ref={loadMoreSentinelRef} className="app__load-more-sentinel">
+                        {isLoadingDetails && <Feedback tone="info" message="Carregando mais Pokémon..." />}
+                      </div>
                     )}
                   </>
                 )}
